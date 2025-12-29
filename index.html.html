@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>共鳴祝福｜搖一搖點燈</title>
+  <meta name="description" content="新年點燈儀式：搖一搖或滑動點亮專屬祝福，下載祝福卡並分享。" />
+  <style>
+    :root{
+      --bg0:#070716;
+      --bg1:#140a1f;
+      --fg:#fff6fb;
+      --muted:rgba(255,255,255,.70);
+      --gold:#ffd36a;
+      --red:#ff4d6d;
+      --cyan:#7cf6ff;
+      --card:rgba(255,255,255,.07);
+      --stroke:rgba(255,255,255,.16);
+      --shadow:0 22px 80px rgba(0,0,0,.55);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      min-height:100vh;
+      color:var(--fg);
+      font-family: system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",Arial;
+      background:
+        radial-gradient(1100px 900px at 20% 10%, rgba(255,211,106,.12), transparent 60%),
+        radial-gradient(900px 800px at 80% 20%, rgba(255,77,109,.14), transparent 55%),
+        radial-gradient(900px 700px at 52% 90%, rgba(124,246,255,.08), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+    .wrap{max-width:1050px;margin:0 auto;padding:20px 16px 64px;}
+    header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:8px 0 14px;}
+    h1{margin:0;font-size:clamp(22px,4.4vw,40px);font-weight:950;letter-spacing:.6px;line-height:1.15;}
+    .hand{
+      font-family:"Segoe Script","Snell Roundhand","Bradley Hand","Comic Sans MS","PingFang TC","Noto Sans TC",cursive;
+      font-weight:850;
+      letter-spacing:.4px;
+    }
+    .sub{margin:10px 0 0;color:var(--muted);line-height:1.7;max-width:78ch;font-size:14px;}
+    .badge{
+      border:1px solid var(--stroke);
+      background:linear-gradient(90deg, rgba(255,211,106,.14), rgba(255,77,109,.12), rgba(124,246,255,.10));
+      padding:10px 12px;border-radius:999px;font-size:12px;white-space:nowrap;
+      box-shadow:0 10px 30px rgba(0,0,0,.25);
+    }
+    @media (max-width:900px){header{flex-direction:column;align-items:flex-start;}}
+
+    .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:14px;}
+    @media (max-width:900px){.grid{grid-template-columns:1fr;}}
+
+    .card{
+      position:relative;background:var(--card);border:1px solid var(--stroke);
+      border-radius:var(--radius);box-shadow:var(--shadow);backdrop-filter:blur(12px);
+      overflow:hidden;padding:16px;
+    }
+    .card:before{
+      content:"";position:absolute;inset:-2px;pointer-events:none;filter:blur(14px);opacity:.9;
+      background:
+        radial-gradient(560px 360px at 18% 14%, rgba(255,211,106,.13), transparent 60%),
+        radial-gradient(560px 360px at 86% 20%, rgba(255,77,109,.12), transparent 58%);
+    }
+    .card > *{position:relative;}
+    label{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px;}
+    input, textarea, select{
+      width:100%;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.14);
+      border-radius:14px;padding:12px 12px;color:var(--fg);outline:none;font-size:14px;
+    }
+    textarea{min-height:88px;resize:vertical;}
+    input:focus, textarea:focus, select:focus{
+      border-color:rgba(255,211,106,.45);
+      box-shadow:0 0 0 4px rgba(255,211,106,.10);
+    }
+
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+    @media (max-width:560px){.row{grid-template-columns:1fr;}}
+
+    .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center;}
+    button{
+      border:1px solid rgba(255,255,255,.18);
+      background:linear-gradient(90deg, rgba(255,211,106,.18), rgba(255,77,109,.14), rgba(124,246,255,.10));
+      color:var(--fg);padding:11px 14px;border-radius:999px;cursor:pointer;
+      font-weight:900;letter-spacing:.2px;box-shadow:0 12px 28px rgba(0,0,0,.25);
+      transition:transform .08s ease, filter .12s ease;
+    }
+    button:hover{filter:brightness(1.10)}
+    button:active{transform:translateY(1px) scale(.99)}
+    button.secondary{background:rgba(255,255,255,.06)}
+    button.ghost{background:transparent;border-color:rgba(255,255,255,.12);color:var(--muted);box-shadow:none}
+
+    .pill{
+      display:inline-flex;gap:8px;align-items:center;
+      padding:8px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);
+      background:rgba(0,0,0,.16);color:var(--muted);font-size:12px;margin-top:10px;
+    }
+
+    .stage{position:relative;min-height:520px;padding:0;}
+    canvas{display:block;width:100%;height:100%;border-radius:var(--radius);}
+    #scene{background:radial-gradient(820px 520px at 50% 75%, rgba(255,211,106,.10), transparent 55%);}
+    .overlay{
+      position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+      padding:16px;pointer-events:none;
+    }
+    .big{
+      margin:0;
+      font-size:clamp(22px,4.8vw,46px);
+      font-weight:1000;
+      letter-spacing:1px;
+      text-shadow:0 0 30px rgba(255,211,106,.18), 0 0 40px rgba(255,77,109,.12), 0 0 36px rgba(124,246,255,.10);
+    }
+    .hint{
+      margin:10px auto 0;color:var(--muted);max-width:64ch;line-height:1.65;font-size:14px;
+    }
+    .reading{
+      margin-top:12px;
+      padding:14px 14px;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(0,0,0,.20);
+      display:none;
+    }
+    .reading .line1{margin:0;font-weight:900;font-size:16px;}
+    .reading .line2{
+      margin:10px 0 0;line-height:1.75;
+      font-family:"Segoe Script","Snell Roundhand","Bradley Hand","Comic Sans MS","PingFang TC","Noto Sans TC",cursive;
+      font-weight:750;
+      white-space:pre-line;
+    }
+    .small{margin-top:8px;color:rgba(255,255,255,.55);font-size:12px;line-height:1.6;}
+    .toast{
+      position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+      background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.18);
+      color:var(--fg);padding:10px 12px;border-radius:999px;box-shadow:0 12px 28px rgba(0,0,0,.35);
+      opacity:0;pointer-events:none;transition:opacity .18s ease;font-size:13px;z-index:50;
+    }
+    .toast.show{opacity:1}
+    footer{margin-top:18px;color:rgba(255,255,255,.40);font-size:12px;text-align:center;line-height:1.6;}
+  </style>
+</head>
+
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>共鳴祝福：<span class="hand">搖一搖點燈</span></h1>
+      <p class="sub">你先寫下祝福並分享連結；對方打開後只要「搖一搖」或「滑動」就能點亮一盞專屬的光，得到一段只屬於他的/她的祝福，並可下載祝福卡。</p>
+    </div>
+    <div class="badge">單檔可上線 · 手機互動 · 10 秒拿到祝福</div>
+  </header>
+
+  <div class="grid">
+    <!-- Left: sender config + share -->
+    <section class="card">
+      <div class="row">
+        <div>
+          <label>送出者署名（你是誰）</label>
+          <input id="sender" placeholder="例如：李尚旻 / 匿名 / 小星星" maxlength="18" />
+        </div>
+        <div>
+          <label>祝福語氣（用來微調用詞）</label>
+          <select id="aud">
+            <option value="all">所有人</option>
+            <option value="friend">朋友</option>
+            <option value="family">家人</option>
+            <option value="crush">喜歡的人</option>
+          </select>
+        </div>
+      </div>
+
+      <label>主祝福（你要送給大家的那一句）</label>
+      <textarea id="bless" placeholder="例如：願你新的一年，平安、健康，並且越走越發光。"></textarea>
+
+      <div class="btns">
+        <button id="copy">複製分享連結</button>
+        <button id="prefill" class="secondary">幫我生成一則主祝福</button>
+      </div>
+      <div class="pill" id="status">建議：先填好「署名＋主祝福」再複製連結群發。對方會在右邊完成點燈儀式。</div>
+
+      <label>（可選）如果你要「私發」給某個人：把他的/她的名字預填進連結</label>
+      <div class="row">
+        <input id="toName" placeholder="對方名字（可空白）" maxlength="18" />
+        <button id="copyWithName" class="ghost">複製「含名字」連結</button>
+      </div>
+    </section>
+
+    <!-- Right: stage -->
+    <section class="card stage">
+      <canvas id="scene"></canvas>
+      <div class="overlay">
+        <div>
+          <p class="big" id="headline">把光點亮</p>
+          <p class="hint" id="hint">
+            手機：搖一搖即可點燈（iPhone 需先按「允許動作」）。<br>
+            不想搖也可以：在畫面上快速滑動一下。
+          </p>
+
+          <div class="btns" style="justify-content:center; pointer-events:auto;">
+            <button id="permit" class="secondary">允許動作（iPhone）</button>
+            <button id="ignite">我先用滑動點燈</button>
+            <button id="download" class="ghost">下載祝福卡</button>
+          </div>
+
+          <div class="reading" id="reading">
+            <p class="line1" id="readingTitle">你的共鳴祝福已生成</p>
+            <p class="line2" id="readingText"></p>
+            <div class="small" id="readingMeta"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    若手機不支援動作感測或權限被拒，滑動依然可點燈。新年不該被瀏覽器擋住。
+  </footer>
+</div>
+
+<div class="toast" id="toast">已複製</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const toast = (t) => {
+    const el = $("toast");
+    el.textContent = t;
+    el.classList.add("show");
+    setTimeout(()=> el.classList.remove("show"), 1400);
+  };
+
+  // Elements
+  const senderEl = $("sender");
+  const audEl = $("aud");
+  const blessEl = $("bless");
+  const statusEl = $("status");
+  const toNameEl = $("toName");
+
+  const headlineEl = $("headline");
+  const hintEl = $("hint");
+  const permitBtn = $("permit");
+  const igniteBtn = $("ignite");
+  const downloadBtn = $("download");
+
+  const readingBox = $("reading");
+  const readingText = $("readingText");
+  const readingMeta = $("readingMeta");
+
+  // URL params hydrate (share)
+  const params = new URLSearchParams(location.search);
+  if (params.get("s")) senderEl.value = decodeURIComponent(params.get("s"));
+  if (params.get("a")) audEl.value = params.get("a");
+  if (params.get("b")) blessEl.value = decodeURIComponent(params.get("b"));
+  const preName = params.get("n") ? decodeURIComponent(params.get("n")) : ""; // optional recipient prefill
+
+  // Deterministic seed
+  function hashSeed(str){
+    let h = 2166136261;
+    for (let i=0;i<str.length;i++){
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h>>>0);
+  }
+  function clamp(v,min,max){ return Math.max(min, Math.min(max, v)); }
+  function pick(arr, seed){ return arr[seed % arr.length]; }
+
+  // ===== Stage canvas drawing =====
+  const canvas = $("scene");
+  const ctx = canvas.getContext("2d");
+  let W=0,H=0,DPR=1;
+
+  function resize(){
+    const r = canvas.getBoundingClientRect();
+    DPR = Math.max(1, Math.floor(window.devicePixelRatio || 1));
+    W = Math.floor(r.width * DPR);
+    H = Math.floor(r.height * DPR);
+    canvas.width = W;
+    canvas.height = H;
+  }
+  window.addEventListener("resize", resize, {passive:true});
+  resize();
+
+  // Visual state
+  let heat = 0;            // 0..1 warmness
+  let targetHeat = 0;      // where to go
+  let resonance = 0;       // 0..1 derived from gesture
+  let ignited = false;
+
+  // Particles: warm gold/red flakes + subtle sparks
+  const flakes = [];
+  const sparks = [];
+
+  function initFlakes(){
+    flakes.length = 0;
+    const n = Math.floor((W*H) / (26000 * DPR)); // density
+    for (let i=0;i<n;i++){
+      flakes.push({
+        x: Math.random()*W,
+        y: Math.random()*H,
+        r: (0.7 + Math.random()*2.2) * DPR,
+        vy: (0.35 + Math.random()*0.95) * DPR,
+        vx: (-0.12 + Math.random()*0.24) * DPR,
+        a: 0.18 + Math.random()*0.35,
+        t: Math.random()*Math.PI*2,
+        hue: Math.random() < 0.7 ? 45 : 350 // gold or red-ish
+      });
+    }
+  }
+  initFlakes();
+  window.addEventListener("resize", initFlakes, {passive:true});
+
+  function burstSparks(seed){
+    const count = 70 + (seed % 30);
+    for (let i=0;i<count;i++){
+      const ang = Math.random()*Math.PI*2;
+      const sp = (2.4 + Math.random()*2.8) * DPR * (0.5 + resonance);
+      sparks.push({
+        x: W*0.5 + (Math.random()-0.5)*20*DPR,
+        y: H*0.62 + (Math.random()-0.5)*20*DPR,
+        vx: Math.cos(ang)*sp,
+        vy: Math.sin(ang)*sp - 1.2*DPR,
+        life: 1,
+        decay: 0.016 + Math.random()*0.02,
+        size: (1.0 + Math.random()*1.8) * DPR,
+        hue: (seed*0.09 + i*3.2) % 360
+      });
+    }
+  }
+
+  function draw(){
+    // background
+    ctx.clearRect(0,0,W,H);
+
+    // vignette / glow
+    const glow = ctx.createRadialGradient(W*0.5, H*0.62, 0, W*0.5, H*0.62, Math.max(W,H)*0.65);
+    glow.addColorStop(0, `rgba(255,211,106,${0.08 + heat*0.20})`);
+    glow.addColorStop(0.45, `rgba(255,77,109,${0.05 + heat*0.12})`);
+    glow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0,0,W,H);
+
+    // subtle "tech" ring (hidden tech)
+    ctx.save();
+    ctx.globalAlpha = 0.14 + heat*0.18;
+    ctx.strokeStyle = `rgba(124,246,255,${0.18 + heat*0.14})`;
+    ctx.lineWidth = 1.6*DPR;
+    ctx.beginPath();
+    const rr = Math.min(W,H)*0.25;
+    ctx.arc(W*0.5, H*0.62, rr, 0, Math.PI*2);
+    ctx.stroke();
+    ctx.restore();
+
+    // lamp core
+    const coreR = Math.min(W,H)*(0.045 + heat*0.02);
+    const core = ctx.createRadialGradient(W*0.5, H*0.62, 0, W*0.5, H*0.62, coreR*6);
+    core.addColorStop(0, `rgba(255,255,255,${0.65 + heat*0.25})`);
+    core.addColorStop(0.25, `rgba(255,211,106,${0.45 + heat*0.35})`);
+    core.addColorStop(0.55, `rgba(255,77,109,${0.18 + heat*0.22})`);
+    core.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.arc(W*0.5, H*0.62, coreR*6, 0, Math.PI*2);
+    ctx.fill();
+
+    // Falling warm flakes (year vibe)
+    for (const f of flakes){
+      f.t += 0.01;
+      f.x += f.vx + Math.sin(f.t)*0.10*DPR;
+      f.y += f.vy * (0.55 + heat*0.9);
+      if (f.y > H + 10*DPR){ f.y = -10*DPR; f.x = Math.random()*W; }
+      if (f.x < -10*DPR) f.x = W + 10*DPR;
+      if (f.x > W + 10*DPR) f.x = -10*DPR;
+
+      ctx.save();
+      ctx.globalAlpha = f.a * (0.55 + heat*0.8);
+      const col = f.hue < 100 ? "rgba(255,211,106,1)" : "rgba(255,77,109,1)";
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // sparks
+    for (let i=sparks.length-1;i>=0;i--){
+      const p = sparks[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.03*DPR;
+      p.vx *= 0.985;
+      p.vy *= 0.985;
+      p.life -= p.decay;
+      if (p.life <= 0){ sparks.splice(i,1); continue; }
+
+      ctx.save();
+      ctx.globalAlpha = p.life * 0.9;
+      ctx.fillStyle = `hsla(${p.hue}, 92%, 70%, 1)`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // ease heat
+    heat += (targetHeat - heat) * 0.06;
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  // ===== Resonance generation (text) =====
+  const TONE = {
+    all:   ["願你", "希望你", "祝你"],
+    friend:["兄弟/姐妹", "夥伴", "朋友"],
+    family:["家人", "家裡的人", "親愛的你"],
+    crush:["你", "那個你", "我在意的你"]
+  };
+
+  function buildBlessing(seed){
+    const sender = senderEl.value.trim();
+    const base = blessEl.value.trim();
+    const aud = audEl.value;
+    const name = preName || ""; // optional prefilled name for private send; otherwise blank
+    const who = pick(TONE[aud] || TONE.all, seed);
+
+    // map resonance -> three traits
+    const r = resonance; // 0..1
+    const traitsA = ["平安", "健康", "順心", "踏實", "安心"];
+    const traitsB = ["勇敢", "清醒", "溫柔", "堅定", "自在"];
+    const traitsC = ["發光", "有錢", "有愛", "有貴人", "有餘裕"];
+
+    const t1 = pick(traitsA, seed + Math.floor(r*100));
+    const t2 = pick(traitsB, seed + 17 + Math.floor(r*80));
+    const t3 = pick(traitsC, seed + 41 + Math.floor(r*60));
+
+    const add1 = r > 0.66 ? "而且是那種不靠運氣的好。" : (r > 0.33 ? "一步一步就會到。" : "慢慢來也很好。");
+    const add2 = r > 0.66 ? "你會把困難變成故事，還是很好聽的那種。" : (r > 0.33 ? "你會比自己想像的更穩。" : "你不需要一直很強，也值得被好好對待。");
+
+    // compose: sender base blessing is the anchor; generated line is the “personal resonance”
+    const title = ignited ? "點燈成功" : "尚未點燈";
+    const from = sender ? `— ${sender}` : "";
+    const anchor = base ? `「${base}」${from}` : `「${who}在新的一年：${t1}、${t2}、${t3}。」${from}`;
+    const personal = `${name ? name + "，" : ""}你的共鳴值是 ${(Math.round(r*100))} / 100。\n我看見你的 2026：${t1}、${t2}、${t3}；${add1}\n最後補一句：${add2}`;
+
+    return {title, anchor, personal, t1, t2, t3};
+  }
+
+  function showReading(){
+    const s = senderEl.value.trim();
+    const b = blessEl.value.trim();
+    const aud = audEl.value;
+    const seed = hashSeed(`${s}|${b}|${aud}|${preName}|${Math.round(resonance*1000)}`);
+
+    const out = buildBlessing(seed);
+    readingText.textContent = `${out.anchor}\n\n${out.personal}`;
+    readingMeta.textContent = `視覺簽名：${out.t1} · ${out.t2} · ${out.t3}`;
+    readingBox.style.display = "block";
+
+    headlineEl.textContent = "這盞光，是你的";
+    hintEl.innerHTML = "你可以再搖一次讓光更暖；或直接下載祝福卡。";
+  }
+
+  function ignite(strength){
+    // strength: 0..1
+    resonance = clamp(Math.max(resonance, strength), 0, 1);
+    targetHeat = clamp(0.25 + resonance*0.9, 0, 1.0);
+    ignited = true;
+
+    const s = senderEl.value.trim();
+    const b = blessEl.value.trim();
+    const seed = hashSeed(`${s}|${b}|${audEl.value}|${preName}|${Date.now()}`);
+    burstSparks(seed);
+
+    showReading();
+  }
+
+  // ===== Gesture: DeviceMotion =====
+  let motionEnabled = false;
+  let lastShakeTime = 0;
+
+  function onMotion(e){
+    const a = e.accelerationIncludingGravity;
+    if (!a) return;
+    const ax = a.x || 0, ay = a.y || 0, az = a.z || 0;
+    const mag = Math.sqrt(ax*ax + ay*ay + az*az);
+
+    // Normalize: typical gravity ~9.8; shake peaks vary. We map > 13 to strong.
+    const strength = clamp((mag - 9.8) / 8.5, 0, 1); // roughly
+    const now = Date.now();
+
+    // trigger on noticeable shake + debounce
+    if (strength > 0.55 && (now - lastShakeTime) > 650){
+      lastShakeTime = now;
+      ignite(strength);
+    }
+  }
+
+  async function requestMotion(){
+    try{
+      // iOS requires permission via DeviceMotionEvent.requestPermission
+      if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function"){
+        const res = await DeviceMotionEvent.requestPermission();
+        if (res !== "granted") throw new Error("permission denied");
+      }
+      window.addEventListener("devicemotion", onMotion, {passive:true});
+      motionEnabled = true;
+      toast("動作已允許：可以搖一搖點燈");
+      permitBtn.textContent = "已允許動作";
+      permitBtn.disabled = true;
+    }catch(err){
+      motionEnabled = false;
+      toast("無法使用動作：改用滑動也可以");
+    }
+  }
+  permitBtn.addEventListener("click", requestMotion);
+
+  // ===== Fallback: swipe velocity =====
+  let lastX=0,lastY=0,lastT=0;
+  function pointerDown(ev){
+    const p = ev.touches ? ev.touches[0] : ev;
+    lastX = p.clientX; lastY = p.clientY; lastT = performance.now();
+  }
+  function pointerMove(ev){
+    const p = ev.touches ? ev.touches[0] : ev;
+    const dx = p.clientX - lastX;
+    const dy = p.clientY - lastY;
+    const dt = (performance.now() - lastT) || 1;
+    const v = Math.sqrt(dx*dx + dy*dy) / dt; // px/ms
+    // Map v to strength
+    const strength = clamp((v - 0.4) / 1.2, 0, 1);
+    if (strength > 0.55){
+      ignite(strength);
+      // reset to avoid continuous triggers
+      lastT = performance.now();
+      lastX = p.clientX; lastY = p.clientY;
+    }
+  }
+
+  canvas.addEventListener("mousedown", pointerDown);
+  canvas.addEventListener("mousemove", pointerMove);
+  canvas.addEventListener("touchstart", pointerDown, {passive:true});
+  canvas.addEventListener("touchmove", pointerMove, {passive:true});
+
+  igniteBtn.addEventListener("click", () => ignite(0.68));
+
+  // ===== Share links =====
+  function buildShareUrl(nameOpt){
+    const s = encodeURIComponent(senderEl.value.trim());
+    const a = audEl.value;
+    const b = encodeURIComponent(blessEl.value.trim());
+    let url = `${location.origin}${location.pathname}?s=${s}&a=${a}&b=${b}`;
+    if (nameOpt){
+      url += `&n=${encodeURIComponent(nameOpt.trim())}`;
+    }
+    return url;
+  }
+
+  $("copy").addEventListener("click", async () => {
+    const url = buildShareUrl("");
+    try{
+      await navigator.clipboard.writeText(url);
+      toast("已複製可分享連結");
+    }catch{
+      prompt("請手動複製：", url);
+    }
+  });
+
+  $("copyWithName").addEventListener("click", async () => {
+    const nm = toNameEl.value.trim();
+    const url = buildShareUrl(nm);
+    try{
+      await navigator.clipboard.writeText(url);
+      toast("已複製（含名字）連結");
+    }catch{
+      prompt("請手動複製：", url);
+    }
+  });
+
+  // ===== Prefill blessing =====
+  const prefillByAud = {
+    all: [
+      "願你新的一年，平安健康，日子越過越踏實。",
+      "願你新的一年，心裡有光，腳下有路，身邊有人懂你。",
+      "願你新的一年，該來的都來，該走的都走，剩下的都是好事。"
+    ],
+    friend: [
+      "新年快樂。願你有底氣、有好運、也有好心情。",
+      "明年繼續一起走：不必完美，但要開心。",
+      "願你新的一年，想做的事都做得成。"
+    ],
+    family: [
+      "新的一年，願我們都健康，也都更懂得好好相處。",
+      "願家裡的燈一直亮著，因為我們都會回來。",
+      "謝謝你的照顧。新的一年，換我多照顧你。"
+    ],
+    crush: [
+      "新年快樂。願你在新的一年，被好好理解、也被溫柔珍惜。",
+      "如果你願意，明年我想用更靠近你的方式陪你走一段。",
+      "願你每個夜晚都睡得安穩，醒來都有值得期待的事。"
+    ]
+  };
+
+  $("prefill").addEventListener("click", () => {
+    if (blessEl.value.trim()){
+      toast("你已經有主祝福了（我不敢越權改你的心意）");
+      return;
+    }
+    const bank = prefillByAud[audEl.value] || prefillByAud.all;
+    const seed = hashSeed(`${audEl.value}|${Date.now()}`);
+    blessEl.value = pick(bank, seed);
+    toast("已生成一則主祝福");
+    syncStatus();
+  });
+
+  // ===== Download card =====
+  function roundRect(ctx, x, y, w, h, r){
+    const rr = Math.min(r, w/2, h/2);
+    ctx.beginPath();
+    ctx.moveTo(x+rr, y);
+    ctx.arcTo(x+w, y, x+w, y+h, rr);
+    ctx.arcTo(x+w, y+h, x, y+h, rr);
+    ctx.arcTo(x, y+h, x, y, rr);
+    ctx.arcTo(x, y, x+w, y, rr);
+    ctx.closePath();
+  }
+
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight){
+    const chars = String(text).split("");
+    let line = "";
+    for (let i=0;i<chars.length;i++){
+      const test = line + chars[i];
+      if (ctx.measureText(test).width > maxWidth && line){
+        ctx.fillText(line, x, y);
+        line = chars[i];
+        y += lineHeight;
+      } else line = test;
+    }
+    if (line) ctx.fillText(line, x, y);
+    return y;
+  }
+
+  downloadBtn.addEventListener("click", () => {
+    if (!ignited){
+      toast("先點燈一下，卡片才會有靈魂");
+      return;
+    }
+    const sender = senderEl.value.trim();
+    const base = blessEl.value.trim();
+    const aud = audEl.value;
+    const seed = hashSeed(`${sender}|${base}|${aud}|${preName}|${Math.round(resonance*1000)}`);
+    const out = buildBlessing(seed);
+
+    const c = document.createElement("canvas");
+    const dpr = Math.max(2, Math.floor(window.devicePixelRatio || 2));
+    const w = 1080, h = 1080;
+    c.width = w*dpr; c.height = h*dpr;
+    const g = c.getContext("2d");
+    g.scale(dpr,dpr);
+
+    // background
+    const bg = g.createLinearGradient(0,0,w,h);
+    bg.addColorStop(0, "#070716");
+    bg.addColorStop(0.55, "#140a1f");
+    bg.addColorStop(1, "#1a0a25");
+    g.fillStyle = bg;
+    g.fillRect(0,0,w,h);
+
+    // glow blobs
+    function blob(cx,cy,r, col){
+      const rg = g.createRadialGradient(cx,cy,0,cx,cy,r);
+      rg.addColorStop(0, col);
+      rg.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = rg;
+      g.beginPath(); g.arc(cx,cy,r,0,Math.PI*2); g.fill();
+    }
+    blob(260,220,440,`rgba(255,211,106,${0.16 + resonance*0.22})`);
+    blob(860,260,380,`rgba(255,77,109,${0.12 + resonance*0.18})`);
+    blob(540,880,520,`rgba(124,246,255,${0.08 + resonance*0.12})`);
+
+    // card panel
+    g.fillStyle = "rgba(255,255,255,0.06)";
+    roundRect(g, 90, 110, 900, 860, 28);
+    g.fill();
+    g.strokeStyle = "rgba(255,255,255,0.16)";
+    g.lineWidth = 2;
+    g.stroke();
+
+    // title
+    g.fillStyle = "#fff6fb";
+    g.font = "950 52px system-ui,-apple-system,'PingFang TC','Noto Sans TC','Microsoft JhengHei'";
+    g.fillText("新年共鳴祝福", 150, 205);
+
+    // signature line
+    g.fillStyle = "rgba(255,255,255,0.70)";
+    g.font = "700 22px system-ui,-apple-system,'PingFang TC','Noto Sans TC','Microsoft JhengHei'";
+    const year = new Date().getFullYear();
+    g.fillText(`${year}→${year+1} · 共鳴值 ${Math.round(resonance*100)}/100`, 150, 245);
+
+    // main text (handwriting)
+    g.fillStyle = "#fff6fb";
+    g.font = "760 34px 'Segoe Script','Snell Roundhand','Bradley Hand','Comic Sans MS','PingFang TC','Noto Sans TC',cursive";
+    let yy = 330;
+    yy = wrapText(g, out.anchor, 150, yy, 780, 48) + 18;
+    g.font = "740 32px 'Segoe Script','Snell Roundhand','Bradley Hand','Comic Sans MS','PingFang TC','Noto Sans TC',cursive";
+    yy = wrapText(g, out.personal, 150, yy, 780, 46);
+
+    // footer signature
+    g.fillStyle = "rgba(255,255,255,0.55)";
+    g.font = "700 22px system-ui,-apple-system,'PingFang TC','Noto Sans TC','Microsoft JhengHei'";
+    g.fillText(`視覺簽名：${out.t1} · ${out.t2} · ${out.t3}`, 150, 935);
+
+    const url = c.toDataURL("image/png");
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `resonance_blessing.png`;
+    a.click();
+    toast("已下載祝福卡 PNG");
+  });
+
+  // ===== Status helper =====
+  function syncStatus(){
+    const s = senderEl.value.trim();
+    const b = blessEl.value.trim();
+    if (!b){
+      statusEl.textContent = "先填一句主祝福再群發，對方點燈後會生成專屬祝福與可下載卡片。";
+    } else if (!s){
+      statusEl.textContent = "已填主祝福。可補署名（或匿名）。匿名很酷，但也可能被當成宇宙來信。";
+    } else {
+      statusEl.textContent = "就緒：複製連結群發。對方搖一搖/滑動即可點燈生成祝福。";
+    }
+  }
+  ["input","change"].forEach(ev=>{
+    senderEl.addEventListener(ev, syncStatus);
+    blessEl.addEventListener(ev, syncStatus);
+    audEl.addEventListener(ev, syncStatus);
+  });
+  syncStatus();
+
+})();
+</script>
+</body>
+</html>
