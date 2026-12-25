@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#071421">
+<title>星光聖誕樹 · A Christmas Wish</title>
+<meta name="description" content="一棵由發光文字、星星與雪花構成的互動聖誕樹。">
+<style>
+:root{color-scheme:dark;--gold:#f5d58e;--ink:#071421;--paper:#fff8df} *{box-sizing:border-box} body{margin:0;overflow:hidden;background:#071421;font-family:Georgia,"Noto Serif TC","PingFang TC",serif;color:var(--paper)} canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none} main{position:relative;pointer-events:none;height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:max(22px,env(safe-area-inset-top)) 20px max(24px,calc(env(safe-area-inset-bottom) + 12px));text-align:center} .top{animation:appear 1.3s ease both}.eyebrow{font:600 11px/1.2 system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin:0 0 9px}h1{font-size:clamp(32px,6.9vw,65px);font-weight:400;line-height:1;letter-spacing:-.035em;margin:0;text-shadow:0 2px 28px #000,0 0 35px #efd89b35} .subtitle{font:13px/1.5 system-ui,sans-serif;letter-spacing:.09em;color:#b9d4d5;margin:12px 0 0}.bottom{max-width:560px;width:100%;padding:0 9px;background:linear-gradient(transparent,#071421bb 25%,#071421bd);animation:appear 2s ease both}.to{color:var(--gold);font:500 12px/1.5 system-ui,sans-serif;letter-spacing:.15em;margin:0 0 5px}.message{font-size:clamp(15px,3.6vw,21px);margin:0;line-height:1.65;letter-spacing:.05em;white-space:pre-line;overflow-wrap:anywhere;text-shadow:0 2px 14px black}.from{font:italic 14px/1.5 Georgia,serif;color:#efdcae;margin:6px 0}.actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0 0;pointer-events:auto}button{font:500 14px/1.2 system-ui,sans-serif;border:1px solid #e2ccc15c;color:#f6ecd8;border-radius:999px;padding:11px 15px;cursor:pointer;background:#091d2cbd;backdrop-filter:blur(10px)}button:hover,button:focus-visible{background:#19413d;border-color:#f5d58e;outline:none}.primary{background:#ead28e;color:#192419;border-color:transparent;font-weight:700}.primary:hover{background:#fff0b7;color:#091b16}.hint{font:11px/1.3 system-ui,sans-serif;letter-spacing:.08em;color:#94aeb2;margin:10px 0 0}.flash{position:fixed;left:50%;top:47%;transform:translate(-50%,-50%);border:1px solid #f6dda25f;border-radius:20px;max-width:min(88vw,480px);padding:27px 30px;background:#0a2031ef;color:#fff8e1;box-shadow:0 0 70px #eac87f45;z-index:3;text-align:center;pointer-events:none;opacity:0;transition:opacity .4s}.flash.show{opacity:1}.flash h2{margin:0 0 12px;font-weight:400;font-size:28px;color:#ffeab2}.flash p{line-height:1.65;margin:0;white-space:pre-line}
+dialog{width:min(92vw,440px);border:1px solid #c4ac795c;border-radius:24px;background:#102737;color:var(--paper);padding:22px;box-shadow:0 24px 100px #0008}dialog::backdrop{background:#030b14bb;backdrop-filter:blur(5px)}dialog h2{margin:0 0 14px;font-size:25px;font-weight:400}label{display:block;font:14px/1.4 system-ui;color:#e4d9c0;margin-top:12px}input,textarea{font:16px/1.5 system-ui;width:100%;margin:5px 0 0;background:#061724;border:1px solid #ffffff2e;border-radius:10px;padding:11px;color:white;resize:vertical}dialog .actions{justify-content:space-between}dialog p{font:12px/1.5 system-ui;color:#bacbd0}.status{min-height:18px;font:12px system-ui;color:#f3d38e;text-align:center;margin:10px 0 0} @keyframes appear{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}@media(max-height:650px){main{padding-top:12px;padding-bottom:10px}.eyebrow{margin-bottom:4px}.subtitle{margin-top:5px}.message{font-size:14px}.actions{margin-top:8px}.hint{display:none}}@media(prefers-reduced-motion:reduce){.top,.bottom{animation:none}}
+body.recipient #edit,body.recipient #editor,body.recipient #returnEdit{display:none!important} #returnEdit[hidden]{display:none!important}
+body.recipient .eyebrow{letter-spacing:.24em}#music{min-width:88px}.music-credit{font:10px system-ui;color:#a7b9c7;margin:8px 0 0}.previewMode #edit{display:none}
+body.recipient .hint{font-size:12px}.recipient .bottom{background:linear-gradient(transparent,#071421b9 22%,#071421e3)}
+</style></head>
+<body>
+<canvas id="scene" role="img" aria-label="深藍星空與由發光英文字母粒子構成的三維聖誕樹"></canvas>
+<main><header class="top"><p class="eyebrow">December 25 · 2026</p><h1>Merry Christmas</h1><p class="subtitle">把漫天星光，化成一份祝福。</p></header>
+<section class="bottom"><p id="to" class="to"></p><p id="wish" class="message"></p><p id="from" class="from"></p><div class="actions"><button class="primary" id="spark">開啟聖誕驚喜</button><button id="rotate">暫停旋轉</button><button id="music" aria-pressed="false">♪ 播放音樂</button><button id="edit">客製卡片</button><button id="returnEdit" hidden>返回編輯</button></div><p class="hint">拖曳旋轉 · 點擊星光展開祝福</p><p class="music-credit">Silent Night · Christmas music box</p></section></main>
+<div class="flash" id="flash" role="status"><h2>願你被溫柔照亮。</h2><p id="flashWish"></p></div>
+<dialog id="editor"><form method="dialog"><h2>寫下你的聖誕祝福</h2><label>送給誰<input id="recipient" maxlength="30" placeholder="給最特別的你"></label><label>祝福內容<textarea id="greeting" rows="3" maxlength="100"></textarea></label><label>署名<input id="sender" maxlength="24" placeholder="你的名字"></label><p>送人網址會開啟純收件人畫面，不會顯示編輯功能。祝福直接存於網址片段，不需登入。也可下載獨立卡片。</p><div class="actions"><button value="cancel">關閉</button><button id="download" type="button">下載送人版</button><button id="copyGift" type="button">複製送人網址</button><button id="apply" class="primary" type="button">完成</button></div><p class="status" id="status" aria-live="polite"></p></form></dialog>
+<script id="card-data" type="application/json">{"to":"","wish":"願你在這個冬夜，被幸福與溫柔包圍。\n聖誕快樂，所有美好都如期而至。","from":""}</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let config=JSON.parse($('card-data').textContent), editor=$('editor');
+function clean(data){return {to:String(data.to||'').slice(0,30),wish:String(data.wish||'聖誕快樂，願你平安幸福。').slice(0,160),from:String(data.from||'').slice(0,24),recipient:!!data.recipient}}
+try{if(location.hash.startsWith('#gift='))config=clean({...JSON.parse(decodeURIComponent(location.hash.slice(6))),recipient:true});}catch(e){}
+config=clean(config);const recipientMode=config.recipient;
+if(recipientMode){document.body.classList.add('recipient');$('edit')?.remove();$('returnEdit')?.remove();editor?.remove();}
+function setCard(){ $('to').textContent=config.to?'TO · '+config.to:''; $('wish').textContent=config.wish; $('from').textContent=config.from?'From · '+config.from:''; $('flashWish').textContent=config.wish; }
+setCard();
+if(!recipientMode){
+$('edit').onclick=()=>{$('recipient').value=config.to;$('greeting').value=config.wish;$('sender').value=config.from;$('status').textContent='';editor.showModal();};
+function saveInputs(){config=clean({to:$('recipient').value.trim(),wish:$('greeting').value.trim(),from:$('sender').value.trim()});setCard();resize();}
+$('apply').onclick=()=>{saveInputs();editor.close();document.body.classList.add('previewMode');$('returnEdit').hidden=false;resize();};
+$('returnEdit').onclick=()=>{document.body.classList.remove('previewMode');$('returnEdit').hidden=true;$('edit').click();resize();};
+$('copyGift').onclick=async()=>{saveInputs();const base=location.protocol==='https:'?location.href.split('#')[0]:'https://jjuyp.github.io/Happy-new-year/christmas-2026/';const url=base+'#gift='+encodeURIComponent(JSON.stringify({...config,recipient:true}));try{await navigator.clipboard.writeText(url);$('status').textContent='已複製專屬網址，可直接傳送。'}catch(e){const inp=document.createElement('textarea');inp.value=url;inp.readOnly=true;editor.append(inp);inp.select();$('status').textContent='請複製上方網址。';}};
+$('download').onclick=()=>{saveInputs();const clone=document.documentElement.cloneNode(true);clone.querySelector('#editor')?.remove();clone.querySelector('#edit')?.remove();clone.querySelector('#returnEdit')?.remove();clone.querySelector('#flash').classList.remove('show');clone.querySelector('#card-data').textContent=JSON.stringify({...config,recipient:true}).replace(/</g,'\\u003c');const blob=new Blob(['<!doctype html>\n'+clone.outerHTML],{type:'text/html;charset=utf-8'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='Christmas-Wish.html';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);$('status').textContent='已準備收件人專用卡片。';};
+}
+// Silent Night, F. Gruber; melody from the 1905 J. Fischer & Bro public-domain score
+// (Sibley Music Library, http://hdl.handle.net/1802/16136), new music-box accompaniment.
+const melody=[[[67,1.5],[69,.5],[67,1],[64,3]],[[67,1.5],[69,.5],[67,1],[64,3]],[[74,2],[74,.5],[71,3.5]],[[72,2],[72,.5],[67,3.5]],[[69,2],[69,1],[72,1.5],[71,.5],[69,1]],[[67,1.5],[69,.5],[67,1],[64,3]],[[69,2],[69,1],[72,1.5],[71,.5],[69,1]],[[67,1.5],[69,.5],[67,1],[64,3]],[[74,2],[74,1],[77,1],[74,1],[71,1]],[[72,3],[76,3]],[[72,1.5],[67,.5],[64,1],[67,1.5],[65,.5],[62,1]],[[60,5]]];
+const chords=[[48,55,60,64],[48,55,60,64],[43,50,55,59],[48,55,60,64],[41,48,53,57],[48,55,60,64],[41,48,53,57],[48,55,60,64],[43,50,55,59],[48,55,60,64],[43,50,55,59],[48,55,60,64]];
+let ac=null, source=null, musicBuffer=null,musicOn=false,loadingMusic=false;
+async function createMusic(){
+const sr=22050, len=34.5, oc=new OfflineAudioContext(2,Math.ceil(sr*len),sr);
+const master=oc.createGain();master.gain.value=.65;master.connect(oc.destination);const echo=oc.createDelay(.5);echo.delayTime.value=.19;const eg=oc.createGain();eg.gain.value=.14;master.connect(echo);echo.connect(eg);eg.connect(oc.destination);
+function tone(n,t,d,amp,type){let f=440*Math.pow(2,(n-69)/12);let g=oc.createGain(),o=oc.createOscillator();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(amp,t+(type==='pad'?.14:.009));g.gain.exponentialRampToValueAtTime(.0001,t+d+(type==='bell'?1.05:.35));o.connect(g);g.connect(master);o.start(t);o.stop(t+d+(type==='bell'?1.1:.4));if(type==='bell'){let z=oc.createOscillator(),zg=oc.createGain();z.frequency.value=f*2.01;zg.gain.setValueAtTime(.0001,t);zg.gain.exponentialRampToValueAtTime(amp*.18,t+.008);zg.gain.exponentialRampToValueAtTime(.0001,t+.42);z.connect(zg);zg.connect(master);z.start(t);z.stop(t+.45);}}
+const b=.435;
+melody.forEach((m,i)=>{const t=.35+i*6*b,c=chords[i];[c[0],c[2],c[3],c[1],c[2],c[3]].forEach((n,j)=>tone(n,t+j*b,.36,.018,'harp'));c.slice(0,3).forEach(n=>tone(n,t,b*5.6,.006,'pad'));let beat=0;m.forEach(([n,d])=>{tone(n,t+beat*b,d*b,.077,'bell');beat+=d;});});
+return oc.startRendering();
+}
+async function toggleMusic(force){if(loadingMusic)return;if(musicOn&&!force){source?.stop();source=null;musicOn=false;$('music').textContent='♪ 播放音樂';$('music').setAttribute('aria-pressed','false');return;}if(musicOn)return;loadingMusic=true;$('music').textContent='♪ 準備中';try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error('Audio unavailable');ac ||= new Audio();await ac.resume();if(!musicBuffer)musicBuffer=await createMusic();source=ac.createBufferSource();source.buffer=musicBuffer;source.loop=true;source.connect(ac.destination);source.start();musicOn=true;$('music').textContent='♪ 暫停音樂';$('music').setAttribute('aria-pressed','true');}catch(e){$('music').textContent='♪ 點擊播放';}finally{loadingMusic=false;}}
+$('music').onclick=()=>toggleMusic(false);
+
+const canvas=$('scene'),ctx=canvas.getContext('2d',{alpha:false}),TAU=Math.PI*2;
+let W=0,H=0,D=1,S=1,cx,cy,angle=.26,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,drag=false,lastX=0,startX=0,startY=0,burst=0,flashTimer;
+$('rotate').textContent=paused?'開始旋轉':'暫停旋轉';
+$('rotate').onclick=()=>{paused=!paused;$('rotate').textContent=paused?'開始旋轉':'暫停旋轉';};
+function celebrate(){toggleMusic(true);burst=1;$('flash').classList.add('show');clearTimeout(flashTimer);flashTimer=setTimeout(()=>$('flash').classList.remove('show'),3100);}
+$('spark').onclick=celebrate;
+canvas.addEventListener('pointerdown',e=>{drag=true;lastX=startX=e.clientX;startY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(drag){angle+=(e.clientX-lastX)*.009;lastX=e.clientX;}});
+canvas.addEventListener('pointerup',e=>{if(drag&&Math.hypot(e.clientX-startX,e.clientY-startY)<8)celebrate();drag=false;});
+canvas.addEventListener('pointercancel',()=>drag=false);
+let seed=20261225;function rnd(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;}function range(a,b){return a+(b-a)*rnd();}
+const letters='MERRYCHRISTMAS2026+*·:✦❄',palette=['#18856b','#3bbb82','#88efb1','#c8ffd5','#ffc76c','#fff0b2','#ff8599','#a3ddff','#fff4ff','#9b704c','#fff6cd'];
+const sprites=[];
+for(let k=0;k<palette.length;k++){sprites[k]=[];for(let g=0;g<letters.length;g++){let c=document.createElement('canvas');c.width=c.height=40;let x=c.getContext('2d');x.font='bold 22px monospace';x.textAlign='center';x.textBaseline='middle';x.shadowColor=palette[k];x.shadowBlur=k>=4?12:5;x.fillStyle=palette[k];x.fillText(letters[g],20,21);sprites[k].push(c);}}
+const P=[];function point(x,y,z,c,s=1,a=1){P.push({x,y,z,c,s,a,g:Math.floor(rnd()*letters.length),phase:range(0,TAU)});}
+const density=innerWidth<600?0.68:1;
+// Tree: layered boughs with tapered volume and irregular tip geometry.
+for(let j=0;j<Math.round(9100*density);j++){let y=range(-1.46,1.30),v=(1.36-y)/2.86, tier=(v*7)%1;let r=(.10+v*1.15)*(.66+.34*tier),a=range(0,TAU);r*=range(.30,1.02);let c=rnd()<.20?3:rnd()<.50?2:rnd()<.56?1:0;point(Math.cos(a)*r,y+range(-.025,.025),Math.sin(a)*r,c,range(.75,1.22),range(.35,.9));}
+// Golden ribbon winding round the tree.
+for(let i=0;i<Math.round(1600*density);i++){let f=i/(1600*density),y=1.22-f*2.60,a=f*TAU*5.8,r=(.10+(1.36-y)/2.86*1.15)*.93;point(Math.cos(a)*r+range(-.026,.026),y+range(-.052,.052),Math.sin(a)*r+range(-.026,.026),rnd()<.5?4:5,range(1.0,1.45),.96);P[P.length-1].ribbon=true;}
+// Jewel-like globes grown from little clusters of letters.
+for(let i=0;i<55;i++){let y=range(-1.35,1.04),a=range(0,TAU),r=(.09+(1.36-y)/2.86*1.15)*.93,c=[6,7,5,8][Math.floor(rnd()*4)];let x=Math.cos(a)*r,z=Math.sin(a)*r;for(let j=0;j<32;j++){let aa=range(0,TAU),u=range(-1,1),rr=range(.025,.083),h=Math.sqrt(1-u*u);point(x+rr*h*Math.cos(aa),y+rr*u,z+rr*h*Math.sin(aa),c,range(.8,1.2),.95);}}
+for(let i=0;i<300;i++){let a=range(0,TAU),r=range(0,.14);point(r*Math.cos(a),range(-1.74,-1.36),r*Math.sin(a),9,1,.7);}
+// Star built from the edges and interior of a five-point polygon.
+const star=[];for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,r=i%2?.14:.31;star.push([Math.cos(a)*r,1.60+Math.sin(a)*r]);}
+for(let i=0;i<560;i++){let j=Math.floor(rnd()*10),f=rnd(),a=star[j],b=star[(j+1)%10],q=range(.25,1);point(q*(a[0]+f*(b[0]-a[0])),1.60+q*(a[1]+f*(b[1]-a[1])-1.60),range(-.065,.065),i%3?5:10,range(.9,1.4),.95);P[P.length-1].fixed=true;}
+// Four festive boxes: all sides are made from a thin lattice of characters.
+for(let i=0;i<5;i++){let a=i*TAU/5+.4,cx=Math.cos(a)*1.13,cz=Math.sin(a)*1.13,s=range(.14,.23),h=s*2.0,base=-1.75,c=[6,4,7,6,2][i];for(let j=0;j<260;j++){let f=Math.floor(rnd()*5),x=range(-s,s),z=range(-s,s),y=range(0,h);if(f===0)x=-s;if(f===1)x=s;if(f===2)z=-s;if(f===3)z=s;if(f===4)y=h;let ribbon=Math.abs(x)<s*.17||Math.abs(z)<s*.17;point(cx+x,base+y,cz+z,ribbon?5:c,range(.8,1.1),.87);}}
+const snow=Array.from({length:Math.round(290*density)},()=>({x:rnd(),y:rnd(),s:range(.65,2.3),v:range(.04,.17),p:range(0,TAU)}));
+let stars=Array.from({length:130},()=>({x:rnd(),y:rnd(),s:range(.4,1.3),p:range(0,TAU)}));
+const motes=Array.from({length:Math.round(250*density)},()=>({x:range(-1,1),y:range(-1,1),vx:range(-1,1),vy:range(-1,1),c:[4,5,6,7,10][Math.floor(rnd()*5)],p:range(0,TAU)}));
+function resize(){D=Math.min(devicePixelRatio||1,1.6);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*D);canvas.height=Math.round(H*D);ctx.setTransform(D,0,0,D,0,0);let top=document.querySelector('header').getBoundingClientRect().bottom,bottom=document.querySelector('.bottom').getBoundingClientRect().top;let available=Math.max(180,bottom-top-25);S=Math.min(W*.34,available/4.02,230);cx=W*.5;cy=top+available*.50+9;}
+addEventListener('resize',resize);resize();
+let last=performance.now();function frame(now){let dt=Math.min((now-last)/1000,.04);last=now;let t=now*.001;if(!paused&&!drag)angle+=dt*.23;burst=Math.max(0,burst-dt*.24);
+const bg=ctx.createRadialGradient(cx,cy,S*.10,cx,cy,Math.max(W,H)*.65);bg.addColorStop(0,'#123d42');bg.addColorStop(.48,'#091e31');bg.addColorStop(1,'#030b19');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+for(const p of stars){ctx.globalAlpha=.22+.30*(.5+.5*Math.sin(t*1.2+p.p));ctx.fillStyle='#d3e9ff';ctx.fillRect(p.x*W,p.y*H,p.s,p.s);if(p.s>1.18){let x=p.x*W,y=p.y*H,r=3+p.s*2;ctx.strokeStyle='#bde5ff';ctx.lineWidth=.65;ctx.beginPath();ctx.moveTo(x-r,y);ctx.lineTo(x+r,y);ctx.moveTo(x,y-r);ctx.lineTo(x,y+r);ctx.stroke();}}
+ctx.globalAlpha=1;const ground=ctx.createRadialGradient(cx,cy+S*1.7,0,cx,cy+S*1.7,S*1.7);ground.addColorStop(0,'#a9dcdc40');ground.addColorStop(1,'#71b2b600');ctx.save();ctx.translate(cx,cy+S*1.7);ctx.scale(1,.27);ctx.translate(-cx,-cy-S*1.7);ctx.fillStyle=ground;ctx.beginPath();ctx.arc(cx,cy+S*1.7,S*1.7,0,TAU);ctx.fill();ctx.restore();
+const co=Math.cos(angle),si=Math.sin(angle),buckets=Array.from({length:18},()=>[]);
+for(const p of P){let x=p.fixed?p.x:p.x*co-p.z*si,z=p.fixed?p.z:p.x*si+p.z*co;let y=p.y;let perspective=4.8/(4.8-z*.66);let depth=(z+1.7)/3.4;const bucket=Math.max(0,Math.min(17,Math.floor(depth*18)));buckets[bucket].push([p,cx+x*S*perspective,cy-y*S*perspective+z*S*.075,perspective,depth]);}
+for(const bucket of buckets)for(const item of bucket){let [p,x,y,per,depth]=item;let size=Math.max(4.1,Math.min(11.5,S*.047))*p.s*per;let tw=p.ribbon?.6+.4*Math.sin(t*3.3+p.y*8):.85+.15*Math.sin(t*(p.c>=4?2.1:1.05)+p.phase);ctx.globalAlpha=Math.max(.13,Math.min(1,p.a*(.57+depth*.44)*tw));ctx.drawImage(sprites[p.c][p.g],x-size/2,y-size/2,size,size);}
+ctx.globalAlpha=1;
+for(let i=0;i<155;i++){let f=(i/155+t*.063)%1,y=1.22-f*2.58,a=f*TAU*5.8,r=(.10+(1.36-y)/2.86*1.15)*.98;let x0=Math.cos(a)*r,z0=Math.sin(a)*r,x=x0*co-z0*si,z=x0*si+z0*co;if(z<.01)continue;let per=4.8/(4.8-z*.66),xx=cx+x*S*per,yy=cy-y*S*per+z*S*.075,ss=8+4*Math.sin(i*.4-t*2);ctx.globalAlpha=.6+.4*Math.sin(i*.28-t*3)**2;ctx.drawImage(sprites[i%4===0?10:5][letters.indexOf('*')],xx-ss*.5,yy-ss*.5,ss,ss);}
+ctx.globalAlpha=1;
+for(const p of snow){if(!paused)p.y=(p.y+p.v*dt*.15)%1;ctx.globalAlpha=.45+.4*Math.sin(t+p.p)**2;ctx.fillStyle='#e7f4ff';let sx=p.x*W+Math.sin(t*.4+p.p)*18,sy=p.y*H;ctx.beginPath();ctx.arc(sx,sy,p.s,0,TAU);ctx.fill();if(p.s>1.9){ctx.strokeStyle='#e7f4ff';ctx.lineWidth=.8;for(let j=0;j<3;j++){let a=j*Math.PI/3+p.p+t*.2;ctx.beginPath();ctx.moveTo(sx-Math.cos(a)*4,sy-Math.sin(a)*4);ctx.lineTo(sx+Math.cos(a)*4,sy+Math.sin(a)*4);ctx.stroke();}}}
+if(burst>0){for(const p of motes){let f=(1-burst)*1.2, x=cx+(p.x+f*p.vx*1.6)*S,y=cy+(p.y+f*p.vy*1.6)*S;ctx.globalAlpha=burst*.8;ctx.drawImage(sprites[p.c][8],x,y,14,14);}}
+ctx.globalAlpha=1;requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script>
+</body></html>
